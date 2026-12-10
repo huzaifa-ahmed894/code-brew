@@ -34,7 +34,7 @@
       scroll-behavior: smooth;
     }
 
-    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: linear-gradient(to bottom, #ede7dd, #d4c9bd); }
     ::-webkit-scrollbar-thumb { background: linear-gradient(145deg, #a0714f, #8b5e3f); border-radius: 10px; }
     ::-webkit-scrollbar-thumb:hover { background: linear-gradient(145deg, #8b5e3f, #6d4a32); }
@@ -2208,7 +2208,1396 @@
     font-size: 1.5rem !important;
   }
 }
+
+  /* ===== CHECKOUT MODAL (Web Order Flow - UI Demo) ===== */
+  .checkout-modal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(44, 36, 27, 0.75);
+    backdrop-filter: blur(12px);
+    z-index: 4000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    overflow-y: auto;
+  }
+  .checkout-modal.open { display: flex; }
+
+  .checkout-box {
+    width: 100%;
+    max-width: 620px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: linear-gradient(135deg, #fcf9f5 0%, #f5ede4 100%);
+    border-radius: 28px;
+    padding: 2.2rem;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.35);
+    animation: modalSlideIn 0.35s ease;
+    position: relative;
+  }
+
+  .checkout-close {
+    position: absolute;
+    top: 1.2rem; right: 1.5rem;
+    font-size: 1.4rem;
+    color: #8b7a6b;
+    cursor: pointer;
+    transition: color 0.3s;
+  }
+  .checkout-close:hover { color: #a0714f; }
+
+  .checkout-step-indicator {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1.8rem;
+  }
+  .step-dot {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: 600;
+    background: #e8ddd3; color: #a89380;
+    transition: all 0.3s ease;
+  }
+  .step-dot.active { background: #a0714f; color: white; box-shadow: 0 4px 14px rgba(160,113,79,0.35); }
+  .step-dot.done { background: #6f9e7a; color: white; }
+  .step-line { width: 28px; height: 2px; background: #e8ddd3; align-self: center; }
+  .step-line.done { background: #6f9e7a; }
+
+  .checkout-title {
+    font-size: 2rem;
+    color: #2c241b;
+    margin-bottom: 0.3rem;
+    text-align: center;
+  }
+  .checkout-subtitle {
+    text-align: center;
+    color: #8b7a6b;
+    font-size: 0.9rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .checkout-page { display: none; }
+  .checkout-page.active { display: block; animation: fadeInStep 0.3s ease; }
+  @keyframes fadeInStep {
+    from { opacity: 0; transform: translateX(15px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .form-group { margin-bottom: 1rem; }
+  .form-group label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #6b5847;
+    margin-bottom: 0.4rem;
+  }
+  .form-group input, .form-group textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: #2c241b;
+    background: white;
+    border: 2px solid #e8ddd3;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    border-color: #a0714f;
+    box-shadow: 0 0 0 4px rgba(160,113,79,0.1);
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-error { color: #c0392b; font-size: 0.78rem; margin-top: 0.3rem; display: none; }
+
+  .pay-option {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: white;
+    border: 2px solid #e8ddd3;
+    border-radius: 14px;
+    margin-bottom: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .pay-option:hover { border-color: #c4a586; }
+  .pay-option.selected { border-color: #a0714f; background: rgba(160,113,79,0.06); }
+  .pay-option input { accent-color: #a0714f; width: 18px; height: 18px; }
+  .pay-icon { font-size: 1.4rem; color: #a0714f; width: 28px; text-align: center; }
+  .pay-info strong { display: block; font-size: 0.95rem; color: #2c241b; }
+  .pay-info span { font-size: 0.78rem; color: #8b7a6b; }
+  .card-fields { display: none; margin: 0.5rem 0 1rem 2.8rem; }
+  .card-fields.show { display: block; }
+
+  .review-summary {
+    background: white;
+    border: 1px solid #e8ddd3;
+    border-radius: 14px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+  }
+  .review-summary h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; color: #8b5e3f;
+    margin-bottom: 0.6rem;
+  }
+  .review-line { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 0.3rem 0; color: #5a4a3a; }
+  .review-line.total { font-weight: 700; font-size: 1.05rem; color: #2c241b; border-top: 1px dashed #e8ddd3; margin-top: 0.5rem; padding-top: 0.7rem; }
+
+  .checkout-actions {
+    display: flex; gap: 0.8rem; margin-top: 1.5rem;
+  }
+  .checkout-btn {
+    flex: 1;
+    padding: 0.95rem 1rem;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .checkout-btn.primary { background: linear-gradient(145deg, #a0714f, #8b5e3f); color: white; }
+  .checkout-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(160,113,79,0.35); }
+  .checkout-btn.secondary { background: transparent; color: #8b5e3f; border: 2px solid #e8ddd3; }
+  .checkout-btn.secondary:hover { border-color: #a0714f; }
+
+  .order-success { text-align: center; padding: 1rem 0; }
+  .success-check {
+    width: 80px; height: 80px;
+    margin: 0 auto 1.2rem;
+    background: linear-gradient(145deg, #6f9e7a, #4f7d5c);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4rem; color: white;
+    box-shadow: 0 10px 25px rgba(111,158,122,0.4);
+    animation: popSuccess 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes popSuccess {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .order-id-box {
+    background: white; border: 1px dashed #a0714f;
+    border-radius: 12px; padding: 0.9rem;
+    margin: 1.2rem 0; font-size: 0.9rem; color: #6b5847;
+  }
+  .order-id-box strong { color: #8b5e3f; font-size: 1.1rem; letter-spacing: 1px; }
+
+  @media (max-width: 600px) {
+    .checkout-box { padding: 1.5rem; border-radius: 20px; }
+    .form-row { grid-template-columns: 1fr; gap: 0; }
+    .checkout-title { font-size: 1.6rem; }
+  }
+
+  /* ===== FULL CART PAGE ===== */
+  .cart-page {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #fcf9f5 0%, #f5ede4 100%);
+    z-index: 5000;
+    display: none;
+    overflow-y: auto;
+  }
+  .cart-page.open { display: block; animation: fadeInStep 0.3s ease; }
+
+  .cart-page-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 2rem 2.5rem 4rem;
+  }
+
+  .cart-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid #e8ddd3;
+  }
+  .cart-page-brand { display: flex; align-items: center; gap: 1rem; }
+  .cart-page-logo {
+    width: 54px; height: 54px;
+    background: linear-gradient(145deg, #a0714f, #8b5e3f);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 1.6rem;
+    box-shadow: 0 8px 20px rgba(160,113,79,0.3);
+  }
+  .cart-page-brand h2 { font-size: 2.2rem; color: #2c241b; }
+  .cart-page-brand p { font-size: 0.88rem; color: #8b7a6b; }
+
+  .cart-page-close {
+    background: transparent;
+    border: 2px solid #e8ddd3;
+    border-radius: 50px;
+    padding: 0.7rem 1.2rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #8b5e3f;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .cart-page-close:hover { border-color: #a0714f; background: rgba(160,113,79,0.06); }
+
+  .cart-page-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 2rem;
+  }
+
+  .cart-section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    color: #8b5e3f;
+    margin-bottom: 1rem;
+  }
+  .cart-section-title i { font-size: 1.1rem; margin-right: 0.5rem; }
+
+  .cart-page-item {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    background: white;
+    border: 1px solid #e8ddd3;
+    border-radius: 16px;
+    padding: 1rem;
+    margin-bottom: 0.8rem;
+  }
+  .cart-page-item img {
+    width: 74px; height: 74px;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+  .cart-page-item-info { flex: 1; }
+  .cart-page-item-info h4 { font-size: 1rem; color: #2c241b; font-family: 'Cormorant Garamond', serif; }
+  .cart-page-item-info span { font-size: 0.8rem; color: #8b7a6b; }
+  .cart-page-item-price { font-weight: 700; color: #8b5e3f; font-size: 1rem; min-width: 70px; text-align: right; }
+
+  .qty-control {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: #f5ede4;
+    border-radius: 30px;
+    padding: 0.25rem 0.6rem;
+  }
+  .qty-btn {
+    width: 26px; height: 26px;
+    border: none; border-radius: 50%;
+    background: #a0714f; color: white;
+    font-size: 0.9rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .qty-btn:hover { background: #8b5e3f; }
+  .qty-val { font-weight: 700; font-size: 0.9rem; color: #2c241b; min-width: 18px; text-align: center; }
+
+  .cart-panel {
+    background: white;
+    border: 1px solid #e8ddd3;
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+  }
+  .cart-side .cart-panel { margin-bottom: 1.5rem; }
+
+  .bill-row {
+    display: flex; justify-content: space-between;
+    padding: 0.4rem 0;
+    font-size: 0.9rem;
+    color: #5a4a3a;
+  }
+  .bill-row span:last-child { font-weight: 600; color: #2c241b; }
+  .bill-row.subtotal { border-top: 1px dashed #e8ddd3; margin-top: 0.5rem; padding-top: 0.8rem; }
+  .bill-row.grand {
+    font-size: 1.2rem; font-weight: 700; color: #8b5e3f;
+    border-top: 2px solid #a0714f;
+    margin-top: 0.6rem; padding-top: 0.9rem;
+  }
+  .bill-row.grand span:last-child { color: #8b5e3f; font-size: 1.3rem; }
+  .bill-item-name { font-size: 0.85rem; color: #8b7a6b; }
+
+  /* ===== RECEIPT MODAL LOG ===== */
+  .receipt-modal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(44, 36, 27, 0.8);
+    backdrop-filter: blur(12px);
+    z-index: 6000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    overflow-y: auto;
+  }
+  .receipt-modal.open { display: flex; animation: fadeInStep 0.3s ease; }
+
+  .receipt-box {
+    width: 100%; max-width: 440px;
+    background: linear-gradient(135deg, #fcf9f5, #f5ede4);
+    border-radius: 24px;
+    padding: 2rem;
+    position: relative;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.4);
+    animation: popSuccess 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    max-height: 94vh;
+    overflow-y: auto;
+  }
+  .receipt-close {
+    position: absolute; top: 1rem; right: 1.2rem;
+    background: transparent; border: none;
+    font-size: 1.3rem; color: #8b7a6b; cursor: pointer;
+  }
+  .receipt-close:hover { color: #a0714f; }
+
+  .receipt-top { text-align: center; margin-bottom: 1.5rem; }
+  .receipt-check {
+    width: 70px; height: 70px; margin: 0 auto 0.8rem;
+    background: linear-gradient(145deg, #6f9e7a, #4f7d5c);
+    border-radius: 50%; color: white; font-size: 2rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 25px rgba(111,158,122,0.4);
+    animation: popSuccess 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .receipt-top h2 { font-size: 1.8rem; color: #2c241b; }
+  .receipt-top p { font-size: 0.85rem; color: #8b7a6b; }
+
+  .receipt-paper {
+    background: white;
+    border: 1px dashed #c9b8a6;
+    border-radius: 12px;
+    padding: 1.2rem;
+    font-size: 0.82rem;
+    color: #5a4a3a;
+  }
+  .receipt-logo {
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 700;
+    color: #8b5e3f; margin-bottom: 0.8rem;
+  }
+  .receipt-meta {
+    display: flex; justify-content: space-between;
+    padding: 0.2rem 0; font-size: 0.78rem; color: #8b7a6b;
+  }
+  .receipt-meta strong { color: #2c241b; letter-spacing: 0.5px; }
+  .receipt-divider { border-top: 1px dashed #c9b8a6; margin: 0.8rem 0; }
+  .receipt-heading-row, .receipt-item-row {
+    display: grid;
+    grid-template-columns: 1fr 50px 75px;
+    gap: 0.5rem;
+    padding: 0.3rem 0;
+  }
+  .receipt-heading-row {
+    font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: #a0714f;
+  }
+  .receipt-item-row span:last-child { text-align: right; font-weight: 600; }
+  .receipt-item-row span:nth-child(2) { text-align: center; }
+  .receipt-totals .bill-row { font-size: 0.82rem; }
+  .receipt-footer {
+    text-align: center; margin-top: 1rem;
+    font-size: 0.78rem; color: #8b7a6b; font-style: italic;
+  }
+
+  @media (max-width: 900px) {
+    .cart-page-grid { grid-template-columns: 1fr; }
+    .cart-page-inner { padding: 1.5rem 1rem 3rem; }
+    .cart-page-header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+  }
+  @media (max-width: 480px) {
+    .cart-page-item img { width: 56px; height: 56px; }
+    .cart-page-item-info h4 { font-size: 0.9rem; }
+    .cart-page-item-price { min-width: 55px; font-size: 0.9rem; }
+    .receipt-box { padding: 1.5rem; }
+  }
+
+  /* ===== EXTRA FOOTER POLISH ===== */
+  footer { isolation: isolate; }
+  footer::after {
+    animation: footerGlow 9s ease-in-out infinite alternate;
+  }
+  @keyframes footerGlow {
+    0%   { opacity: 0.7; transform: scale(1); }
+    100% { opacity: 1;   transform: scale(1.04); }
+  }
+
+  .footer-logo {
+    display: inline-block;
+    background: linear-gradient(135deg, #f7e2d0 0%, #c89b73 45%, #a0714f 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 3px 10px rgba(160,113,79,0.35));
+    transition: filter 0.4s ease, transform 0.4s ease;
+  }
+  .footer-logo:hover {
+    filter: drop-shadow(0 4px 18px rgba(212,169,130,0.6));
+    transform: translateY(-2px);
+  }
+
+  .stat-number {
+    display: inline-block;
+    background: linear-gradient(145deg, #f0d5c0, #c89b73);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .stat-item:hover .stat-number { transform: scale(1.18) translateY(-2px); }
+
+  .stat-item {
+    position: relative;
+    border-radius: 14px;
+    padding: 0.5rem;
+    transition: background 0.35s ease, box-shadow 0.35s ease;
+  }
+  .stat-item:hover {
+    background: rgba(160, 113, 79, 0.1);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .social-btn {
+    position: relative;
+    overflow: hidden;
+  }
+  .social-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(240,213,192,0.25), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .social-btn:hover::after { opacity: 1; }
+  .social-btn:hover {
+    transform: translateY(-6px) scale(1.08);
+    box-shadow: 0 12px 28px rgba(160,113,79,0.45);
+  }
+
+  .copyright-bar { position: relative; overflow: hidden; }
+  .copyright-bar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -60%;
+    width: 40%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(212,169,130,0.16), transparent);
+    animation: footerShimmer 7s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes footerShimmer {
+    0%   { left: -60%; }
+    60%  { left: 140%; }
+    100% { left: 140%; }
+  }
+
+  .app-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px rgba(160,113,79,0.35);
+  }
+
+  /* ===== SMOOTHER CART PAGE UI ===== */
+  .cart-page-item {
+    animation: cartItemIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.35s ease,
+                border-color 0.35s ease;
+  }
+  @keyframes cartItemIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .cart-page-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(90, 60, 35, 0.12);
+    border-color: #c9a888;
+  }
+  .cart-page-item img { transition: transform 0.4s ease; }
+  .cart-page-item:hover img { transform: scale(1.06); }
+
+  .qty-btn {
+    transition: transform 0.16s ease, background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .qty-btn:hover { transform: scale(1.14); box-shadow: 0 4px 12px rgba(160,113,79,0.4); }
+  .qty-btn:active { transform: scale(0.9); }
+
+  .bill-row {
+    animation: billFade 0.35s ease;
+    transition: color 0.25s ease;
+  }
+  @keyframes billFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .cart-side .cart-panel {
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .cart-side .cart-panel:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px rgba(90, 60, 35, 0.1);
+  }
+
+  #payNowBtn {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  #payNowBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(160,113,79,0.45);
+  }
+  #payNowBtn:active { transform: translateY(0); }
+
+  .pay-option { transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease; }
+  .pay-option:hover { transform: translateX(3px); box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+  .pay-option.selected { box-shadow: 0 6px 20px rgba(160,113,79,0.14); }
+
+  .card-fields.show { animation: billFade 0.35s ease; }
+
+  /* Download receipt button */
+  .receipt-download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    margin-top: 0.7rem;
+    background: transparent;
+    border: 2px solid #a0714f;
+    border-radius: 50px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #8b5e3f;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .receipt-download:hover {
+    background: rgba(160,113,79,0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(160,113,79,0.2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    footer::after, .copyright-bar::before, .cart-page-item, .bill-row { animation: none !important; }
+    .cart-page-item, .qty-btn, .pay-option, #payNowBtn, .cart-side .cart-panel { transition: none !important; }
+  }
+
+  /* ==========================================================
+     VIBRANT THEME UPGRADE (richer, warmer, more alive)
+     ========================================================== */
+  :root {
+    --cb-caramel: #c98a52;
+    --cb-amber: #e6a15c;
+    --cb-terracotta: #c96f4a;
+    --cb-espresso: #3a2418;
+    --cb-cream: #fffaf3;
+  }
+
+  /* Rich animated background mesh */
+  body {
+    background:
+      radial-gradient(circle at 12% 8%,  rgba(230,161,92,0.16) 0%, transparent 38%),
+      radial-gradient(circle at 88% 22%, rgba(201,111,74,0.12) 0%, transparent 40%),
+      radial-gradient(circle at 50% 95%, rgba(196,154,122,0.14) 0%, transparent 45%),
+      linear-gradient(135deg, #fffaf3 0%, #f7ece0 50%, #f1e2d3 100%);
+    background-attachment: fixed;
+    animation: themeBgShift 18s ease-in-out infinite alternate;
+  }
+  @keyframes themeBgShift {
+    0%   { background-position: 0% 0%, 100% 0%, 50% 100%, 0% 0%; }
+    100% { background-position: 6% 4%, 94% 6%, 46% 94%, 0% 0%; }
+  }
+
+  /* Global smoothness */
+  *, *::before, *::after {
+    -webkit-font-smoothing: antialiased;
+  }
+  a, button, input, textarea, .product-card, .nav-icon-item, .social-btn, .app-btn {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  /* Vibrant primary buttons */
+  .btn {
+    background: linear-gradient(135deg, #d9955c 0%, #b9743f 55%, #9b5a30 100%);
+    color: #fffaf4;
+    box-shadow: 0 12px 28px rgba(185, 116, 63, 0.30);
+  }
+  .btn::before {
+    background: linear-gradient(135deg, #eaa66a, #c98247);
+  }
+  .btn:hover {
+    box-shadow: 0 16px 36px rgba(185, 116, 63, 0.45);
+    text-shadow: 0 1px 6px rgba(0,0,0,0.15);
+  }
+
+  /* Gradient section titles */
+  .section-title {
+    background: linear-gradient(135deg, #3a2418 0%, #a0714f 60%, #c98a52 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Vibrant prices */
+  .price {
+    background: linear-gradient(135deg, #b9743f, #d9955c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Product card warmth */
+  .product-card {
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1),
+                box-shadow 0.4s ease,
+                border-color 0.4s ease;
+  }
+  .product-card:hover {
+    box-shadow: 0 22px 48px rgba(160, 100, 55, 0.18);
+    border-color: rgba(201, 138, 82, 0.45);
+  }
+
+  /* Vibrant add to cart */
+  .add-to-cart-btn {
+    background: linear-gradient(135deg, #c98a52, #a86b3c);
+    box-shadow: 0 6px 18px rgba(160, 100, 55, 0.22);
+    transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+  }
+  .add-to-cart-btn:hover {
+    background: linear-gradient(135deg, #e6a15c, #c98a52);
+    box-shadow: 0 10px 24px rgba(201, 138, 82, 0.4);
+    transform: translateY(-2px);
+  }
+
+  /* Cart page & checkout vibrant accents */
+  .checkout-btn.primary, #payNowBtn, .receipt-download:hover {
+    background: linear-gradient(135deg, #d9955c, #b9743f);
+  }
+  .cart-section-title, .cart-page-item-price, .bill-row.grand span:last-child {
+    background: linear-gradient(135deg, #b9743f, #c96f4a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Newsletter input focus warmth */
+  .newsletter-box input:focus, .footer-input-group input:focus {
+    box-shadow: 0 0 0 4px rgba(230,161,92,0.16);
+    border-color: #d9955c;
+  }
+
+  /* ==========================================================
+     FOOTER RESPONSIVE FIX (email + icon alignment)
+     ========================================================== */
+  .footer-contact li {
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+  .footer-contact i {
+    flex: 0 0 22px;
+    width: 22px;
+    min-width: 22px;
+    margin-top: 2px;
+    text-align: center;
+  }
+  /* Wrap long text inside its own column so it never jumps to a new row */
+  .footer-contact li > span,
+  .footer-contact li > a,
+  .footer-contact li > i + * {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  @media (max-width: 768px) {
+    .footer-contact {
+      max-width: 420px;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .footer-contact li {
+      text-align: left;
+      justify-content: flex-start;
+      gap: 0.7rem;
+    }
+    .footer-contact i { flex: 0 0 20px; width: 20px; min-width: 20px; }
+    .footer-contact li a { display: inline; }
+  }
+
+  @media (max-width: 480px) {
+    .footer-contact li { font-size: 0.88rem; gap: 0.6rem; }
+    .footer-contact i { font-size: 1.05rem; width: 18px; min-width: 18px; flex: 0 0 18px; }
+    .footer-contact li a { font-size: 0.85rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body { animation: none !important; }
+  }
+
+  /* ==========================================================
+     THIN SCROLLBARS — Cart Page + Payment/Receipt Modal
+     ========================================================== */
+  /* Firefox */
+  .cart-page,
+  .cart-page *,
+  .receipt-modal,
+  .receipt-box {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(160, 113, 79, 0.45) transparent;
+  }
+
+  /* Chrome / Edge / Safari */
+  .cart-page::-webkit-scrollbar,
+  .cart-page *::-webkit-scrollbar,
+  .receipt-modal::-webkit-scrollbar,
+  .receipt-box::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  .cart-page::-webkit-scrollbar-track,
+  .cart-page *::-webkit-scrollbar-track,
+  .receipt-modal::-webkit-scrollbar-track,
+  .receipt-box::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 10px;
+  }
+  .cart-page::-webkit-scrollbar-thumb,
+  .cart-page *::-webkit-scrollbar-thumb,
+  .receipt-modal::-webkit-scrollbar-thumb,
+  .receipt-box::-webkit-scrollbar-thumb {
+    background: rgba(160, 113, 79, 0.35);
+    border-radius: 10px;
+    transition: background 0.3s ease;
+  }
+  .cart-page::-webkit-scrollbar-thumb:hover,
+  .cart-page *::-webkit-scrollbar-thumb:hover,
+  .receipt-modal::-webkit-scrollbar-thumb:hover,
+  .receipt-box::-webkit-scrollbar-thumb:hover {
+    background: rgba(160, 113, 79, 0.7);
+  }
+
+  /* Keep scrollbar gutter stable to avoid layout jump */
+  .cart-page, .receipt-modal, .receipt-box {
+    scrollbar-gutter: stable;
+  }
+
+  /* ==========================================================
+     NEW THEME — "MIDNIGHT ROAST" (dark premium + golden amber)
+     Overrides the earlier cream/coffee palette completely.
+     ========================================================== */
+  :root {
+    --cb-bg:        #0a0e16;
+    --cb-bg-2:      #0f1520;
+    --cb-surface:   #151d2b;
+    --cb-surface-2: #1c2636;
+    --cb-text:      #f4ece2;
+    --cb-muted:     #a99a8a;
+    --cb-gold:      #ffb46b;
+    --cb-gold-2:    #ff8a4c;
+    --cb-ember:     #e8603c;
+    --cb-border:    rgba(255, 180, 107, 0.16);
+    --cb-glow:      0 18px 50px rgba(0, 0, 0, 0.45);
+  }
+
+  /* overflow-x: clip (not hidden) so position:sticky keeps working */
+  html, body { overflow-x: clip; }
+
+  body {
+    background:
+      radial-gradient(circle at 14% 0%,   rgba(255,138,76,0.12) 0%, transparent 42%),
+      radial-gradient(circle at 86% 28%,  rgba(232,96,60,0.10) 0%, transparent 46%),
+      radial-gradient(circle at 50% 100%, rgba(255,180,107,0.08) 0%, transparent 52%),
+      linear-gradient(135deg, #0a0e16 0%, #0f1520 55%, #0b101a 100%);
+    background-attachment: fixed;
+    color: var(--cb-text);
+  }
+
+  /* Header */
+  header.scrolled {
+    background: rgba(10, 14, 22, 0.92);
+    border-bottom: 1px solid var(--cb-border);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+  }
+  .logo { background: linear-gradient(135deg, #ffd0a0, #ffb46b 55%, #ff8a4c); }
+  .nav-link-item { color: #cfc2b5 !important; }
+  .nav-link-item:hover, .nav-link-item.active { color: var(--cb-gold) !important; }
+  .nav-icon-item { color: #cfc2b5 !important; }
+  .nav-icon-item:hover { color: var(--cb-gold) !important; }
+
+  /* Hero */
+  .hero::before {
+    background: radial-gradient(circle at 70% 40%, rgba(255,180,107,0.11) 0%, transparent 62%);
+  }
+  .hero-badge {
+    background: linear-gradient(90deg, #ffb46b, #ff8a4c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    border-color: rgba(255,180,107,0.35);
+    box-shadow: inset 0 0 20px rgba(255,180,107,0.05);
+  }
+  .hero-title { color: var(--cb-text); }
+  .hero-title i {
+    background: linear-gradient(135deg, #ffb46b, #ff8a4c 55%, #e8603c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-desc { color: var(--cb-muted); }
+  .hero-content div[style*="margin-top: 3rem"] span { color: var(--cb-gold) !important; }
+  .hero-image-wrapper { box-shadow: 0 30px 70px rgba(0,0,0,0.5); }
+
+  /* Buttons */
+  .btn {
+    background: linear-gradient(135deg, #ffc882 0%, #ff9d55 55%, #e8603c 100%);
+    color: #1b1008;
+    box-shadow: 0 12px 30px rgba(255,138,76,0.28);
+  }
+  .btn::before { background: linear-gradient(135deg, #ffdda8, #ffb46b); }
+  .btn:hover { box-shadow: 0 18px 40px rgba(255,138,76,0.42); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--cb-gold);
+    color: var(--cb-gold);
+  }
+  .btn-outline::before { background: rgba(255,180,107,0.12); }
+  .btn-outline:hover { color: #1b1008; }
+
+  /* Section shared */
+  .section-subtitle { color: var(--cb-gold) !important; }
+  .section-title {
+    color: var(--cb-text);
+    background: linear-gradient(135deg, #f4ece2 0%, #ffb46b 65%, #ff8a4c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Featured / products */
+  .featured { background: linear-gradient(135deg, #0d131e 0%, #111a28 100%); }
+  .featured::before { background: linear-gradient(90deg, transparent, #ffb46b, #ff8a4c, transparent); }
+  .tab-btn {
+    background: rgba(21,29,43,0.85);
+    color: var(--cb-text);
+    border-color: var(--cb-border);
+    box-shadow: none;
+  }
+  .tab-btn:hover, .tab-btn.active {
+    background: linear-gradient(135deg, #ffb46b, #ff8a4c);
+    color: #1b1008;
+    border-color: transparent;
+  }
+  .product-card {
+    background: rgba(21, 29, 43, 0.82);
+    border-color: var(--cb-border);
+    box-shadow: var(--cb-glow);
+  }
+  .product-name { color: var(--cb-text); }
+  .product-desc, .product-category { color: var(--cb-muted); }
+  .price {
+    background: linear-gradient(135deg, #ffb46b, #ff8a4c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .add-to-cart-btn {
+    background: linear-gradient(135deg, #ffb46b, #ff8a4c);
+    color: #1b1008;
+  }
+  .add-to-cart-btn:hover { box-shadow: 0 10px 26px rgba(255,138,76,0.5); }
+
+  /* Craft */
+  .craft { background: linear-gradient(135deg, #0f1622 0%, #0a0f18 100%); }
+  .craft-text h3 { color: var(--cb-text); }
+  .craft-text p, .icon-list li { color: var(--cb-muted); }
+  .icon-list i { color: var(--cb-gold); }
+  .craft-img { box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+
+  /* Testimonials */
+  .testimonials { background: linear-gradient(135deg, #0c111b 0%, #131c29 100%); }
+  .testimonials .section-title { color: var(--cb-text); }
+  .testimonials .section-subtitle { color: var(--cb-gold) !important; }
+  .testi-card {
+    background: rgba(21, 29, 43, 0.85);
+    border-color: var(--cb-border);
+    box-shadow: var(--cb-glow);
+  }
+  .testi-text, .testi-author span { color: var(--cb-muted); }
+  .testi-author strong { color: var(--cb-text); }
+  .testi-quote { color: rgba(255,180,107,0.22) !important; }
+  .stars { color: var(--cb-gold) !important; }
+
+  /* Newsletter */
+  .newsletter { background: linear-gradient(135deg, #0f1622, #0a0e16); }
+  .newsletter-box {
+    background: rgba(21, 29, 43, 0.9);
+    border-color: var(--cb-border);
+    box-shadow: var(--cb-glow);
+  }
+  .newsletter-box h3 { color: var(--cb-text); }
+  .newsletter-box p { color: var(--cb-muted) !important; }
+  .input-group input {
+    background: rgba(10,14,22,0.7);
+    color: var(--cb-text);
+    border-color: var(--cb-border);
+  }
+  .input-group input::placeholder { color: #7f7064; }
+  .input-group input:focus { border-color: var(--cb-gold); box-shadow: 0 0 0 4px rgba(255,180,107,0.14); }
+
+  /* Cart page + receipt in new theme */
+  .cart-page { background: linear-gradient(135deg, #0a0e16, #0f1520); color: var(--cb-text); }
+  .cart-page-brand p, .cart-page-close, .cart-page-item-info span,
+  .bill-row, .cart-page-item-price, .bill-item-name { color: var(--cb-text) !important; }
+  .cart-page-header { border-bottom-color: var(--cb-border); }
+  .cart-page-item, .cart-panel, .bill-panel {
+    background: rgba(21,29,43,0.9);
+    border-color: var(--cb-border);
+    box-shadow: var(--cb-glow);
+  }
+  .form-group label, .form-group input, .form-group textarea { color: var(--cb-text); }
+  .form-group input, .form-group textarea {
+    background: rgba(10,14,22,0.7);
+    border-color: var(--cb-border);
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    border-color: var(--cb-gold);
+    box-shadow: 0 0 0 4px rgba(255,180,107,0.14);
+  }
+  .pay-option {
+    background: rgba(10,14,22,0.6);
+    border-color: var(--cb-border);
+  }
+  .pay-option.selected { background: rgba(255,180,107,0.08); border-color: var(--cb-gold); }
+  .pay-info strong { color: var(--cb-text); }
+  .pay-info span { color: var(--cb-muted); }
+  .cart-section-title, .cart-page-item-price, .bill-row.grand span:last-child {
+    background: linear-gradient(135deg, #ffb46b, #ff8a4c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .checkout-btn.primary, #payNowBtn {
+    background: linear-gradient(135deg, #ffc882, #ff9d55 55%, #e8603c);
+    color: #1b1008;
+  }
+  .checkout-btn.secondary { color: var(--cb-gold); border-color: var(--cb-border); }
+  .receipt-box, .receipt-paper {
+    background: rgba(21,29,43,0.96);
+    border-color: var(--cb-border);
+    color: var(--cb-text);
+  }
+  .receipt-logo, .receipt-meta strong { color: var(--cb-gold); }
+  .receipt-item-row, .receipt-totals .bill-row { color: var(--cb-text); }
+  .receipt-heading-row { color: var(--cb-gold); }
+  .receipt-footer { color: var(--cb-muted); }
+  .receipt-download { color: var(--cb-gold); border-color: var(--cb-gold); }
+
+  /* Footer tune to new theme */
+  footer { background: linear-gradient(145deg, #070a10 0%, #0d131e 100%); }
+  .footer-desc, .footer-section ul li a, .footer-contact li { color: var(--cb-muted) !important; }
+  .footer-contact i, .stat-number { background: none; -webkit-text-fill-color: initial; color: var(--cb-gold) !important; }
+  .social-btn, .app-btn { border-color: var(--cb-border) !important; }
+
+  /* ==========================================================
+     GSAP SCROLL-STACKING — next section slides OVER the current
+     ========================================================== */
+  main { position: relative; }
+
+  /* Light stacking — featured stays tall so ALL products are visible */
+  main > section.hero,
+  main > section.craft,
+  main > section.testimonials {
+    position: sticky;
+    top: 0;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  main > section.featured { position: relative; overflow: visible; z-index: 2; }
+
+  main > section.hero          { z-index: 1; }
+  main > section.craft         { z-index: 3; border-radius: 30px 30px 0 0; box-shadow: 0 -18px 50px rgba(80,40,70,0.12); }
+  main > section.testimonials  { z-index: 4; border-radius: 30px 30px 0 0; box-shadow: 0 -18px 50px rgba(80,40,70,0.12); }
+
+  /* ==========================================================
+     LIGHT GRADIENT THEME — "SUNSET GLOW" (overrides dark)
+     ========================================================== */
+  :root {
+    --cb-bg:        #fff7f5;
+    --cb-bg-2:      #f3f0ff;
+    --cb-surface:   #ffffff;
+    --cb-surface-2: #fffaf8;
+    --cb-text:      #2d2438;
+    --cb-muted:     #6f6277;
+    --cb-gold:      #ff6b8a;
+    --cb-gold-2:    #ff9a6b;
+    --cb-violet:    #a06bff;
+    --cb-border:    rgba(255, 107, 138, 0.18);
+  }
+
+  html, body { overflow-x: clip; }
+  body {
+    background:
+      radial-gradient(circle at 12% 0%,   rgba(255,154,107,0.22) 0%, transparent 42%),
+      radial-gradient(circle at 88% 18%,  rgba(160,107,255,0.18) 0%, transparent 44%),
+      radial-gradient(circle at 50% 100%, rgba(255,107,138,0.16) 0%, transparent 52%),
+      linear-gradient(135deg, #fff7f5 0%, #f6f3ff 50%, #fff6f0 100%);
+    background-attachment: fixed;
+    color: var(--cb-text);
+  }
+
+  header.scrolled {
+    background: rgba(255, 250, 248, 0.92);
+    border-bottom: 1px solid var(--cb-border);
+    box-shadow: 0 12px 40px rgba(120,70,100,0.10);
+  }
+  .logo { background: linear-gradient(135deg, #ff6b8a, #ff9a6b 55%, #a06bff); }
+  .nav-link-item, .nav-icon-item { color: #4a3d55 !important; }
+  .nav-link-item:hover, .nav-link-item.active, .nav-icon-item:hover { color: #ff6b8a !important; }
+
+  .hero::before { background: radial-gradient(circle at 70% 40%, rgba(255,107,138,0.14) 0%, transparent 62%); }
+  .hero-badge {
+    background: linear-gradient(90deg, #ff6b8a, #a06bff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    border-color: rgba(255,107,138,0.35);
+  }
+  .hero-title { color: var(--cb-text); }
+  .hero-title i { background: linear-gradient(135deg,#ff6b8a,#ff9a6b 50%,#a06bff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .hero-desc { color: var(--cb-muted); }
+  .hero-content div[style*="margin-top: 3rem"] span { color: #ff6b8a !important; }
+  .hero-image-wrapper { box-shadow: 0 30px 70px rgba(120,60,90,0.18); }
+
+  .btn {
+    background: linear-gradient(135deg, #ff7d99 0%, #ff9a6b 55%, #ff6b8a 100%);
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(255,107,138,0.32);
+  }
+  .btn::before { background: linear-gradient(135deg, #ffa8bc, #ffb08a); }
+  .btn-outline { background: transparent; border: 1px solid #ff6b8a; color: #ff6b8a; }
+  .btn-outline::before { background: rgba(255,107,138,0.12); }
+  .btn-outline:hover { color: #fff; }
+
+  .section-subtitle { color: #ff6b8a !important; }
+  .section-title {
+    color: var(--cb-text);
+    background: linear-gradient(135deg, #2d2438 0%, #ff6b8a 65%, #a06bff 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .featured { background: linear-gradient(135deg, #fff7f5 0%, #f3f0ff 100%); }
+  .featured::before { background: linear-gradient(90deg, transparent, #ff6b8a, #ff9a6b, #a06bff, transparent); }
+  .tab-btn { background: rgba(255,255,255,0.9); color: var(--cb-text); border-color: var(--cb-border); box-shadow: 0 4px 14px rgba(120,70,100,0.06); }
+  .tab-btn:hover, .tab-btn.active { background: linear-gradient(135deg,#ff6b8a,#ff9a6b); color: #fff; border-color: transparent; box-shadow: 0 8px 22px rgba(255,107,138,0.3); }
+
+  .product-card {
+    background: rgba(255,255,255,0.92);
+    border-color: rgba(255,107,138,0.16);
+    box-shadow: 0 20px 45px -12px rgba(120,60,90,0.14);
+  }
+  .product-card:hover { box-shadow: 0 28px 55px -12px rgba(255,107,138,0.28); border-color: rgba(160,107,255,0.35); }
+  .product-name { color: var(--cb-text); }
+  .product-desc, .product-category { color: var(--cb-muted); }
+  .price { background: linear-gradient(135deg,#ff6b8a,#a06bff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .add-to-cart-btn { background: linear-gradient(135deg,#ff6b8a,#ff9a6b); color: #fff; }
+  .add-to-cart-btn:hover { box-shadow: 0 10px 26px rgba(255,107,138,0.45); }
+
+  .craft { background: linear-gradient(135deg, #fff6f2 0%, #f4f0ff 100%); }
+  .craft-text h3 { color: var(--cb-text); }
+  .craft-text p, .icon-list li { color: var(--cb-muted); }
+  .icon-list i { color: #ff6b8a; }
+  .craft-img { box-shadow: 0 24px 60px rgba(120,60,90,0.16); }
+
+  .testimonials { background: linear-gradient(135deg, #fff7f6 0%, #f3f1ff 100%); }
+  .testimonials .section-title { color: var(--cb-text); }
+  .testimonials .section-subtitle { color: #ff6b8a !important; }
+  .testi-card { background: rgba(255,255,255,0.92); border-color: var(--cb-border); box-shadow: 0 18px 44px -12px rgba(120,60,90,0.14); }
+  .testi-text, .testi-author span { color: var(--cb-muted); }
+  .testi-author strong { color: var(--cb-text); }
+  .testi-quote { color: rgba(255,107,138,0.25) !important; }
+  .stars { color: #ff9a6b !important; }
+
+  .newsletter { background: linear-gradient(135deg,#fff6f2,#f3f0ff); }
+  .newsletter-box { background: rgba(255,255,255,0.94); border-color: var(--cb-border); box-shadow: 0 20px 50px -12px rgba(120,60,90,0.16); }
+  .newsletter-box h3 { color: var(--cb-text); }
+  .newsletter-box p { color: var(--cb-muted) !important; }
+  .input-group input { background: #fff; color: var(--cb-text); border-color: var(--cb-border); }
+  .input-group input::placeholder { color: #a99aa8; }
+  .input-group input:focus { border-color: #ff6b8a; box-shadow: 0 0 0 4px rgba(255,107,138,0.14); }
+
+  footer { background: linear-gradient(145deg, #2d2438 0%, #1d1829 100%); }
+  .footer-desc, .footer-section ul li a, .footer-contact li { color: #c9bdce !important; }
+  .footer-contact i, .stat-number { background: none; -webkit-text-fill-color: initial; color: #ff9a6b !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    body { animation: none !important; }
+  }
+
+  /* ==========================================================
+     GSAP ANIMATION CLASS LIBRARY
+     (initial states — GSAP animates these on scroll)
+     ========================================================== */
+  .anim-fade-up,
+  .anim-fade-down,
+  .anim-fade-left,
+  .anim-fade-right,
+  .anim-zoom-in,
+  .anim-zoom-out,
+  .anim-blur-in {
+    will-change: transform, opacity;
+    opacity: 0;
+  }
+  .anim-fade-up    { transform: translateY(60px); }
+  .anim-fade-down  { transform: translateY(-50px); }
+  .anim-fade-left  { transform: translateX(70px); }
+  .anim-fade-right { transform: translateX(-70px); }
+  .anim-zoom-in    { transform: scale(0.78); }
+  .anim-zoom-out   { transform: scale(1.16); }
+  .anim-blur-in    { transform: translateY(30px); filter: blur(12px); }
+
+  /* Fallback: if GSAP never loads, show everything */
+  .no-gsap .anim-fade-up,
+  .no-gsap .anim-fade-down,
+  .no-gsap .anim-fade-left,
+  .no-gsap .anim-fade-right,
+  .no-gsap .anim-zoom-in,
+  .no-gsap .anim-zoom-out,
+  .no-gsap .anim-blur-in {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  /* Coffee-bean floating decoration */
+  .bean-deco {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0.14;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bean-1 { top: 18%; left: 6%; animation: beanFloat1 11s ease-in-out infinite; }
+  .bean-2 { top: 62%; right: 8%; animation: beanFloat2 13s ease-in-out infinite; }
+  .bean-3 { bottom: 8%; left: 42%; font-size: 1.4rem; animation: beanFloat1 9s ease-in-out infinite; }
+  @keyframes beanFloat1 {
+    0%,100% { transform: translateY(0) rotate(-12deg); }
+    50%     { transform: translateY(-26px) rotate(10deg); }
+  }
+  @keyframes beanFloat2 {
+    0%,100% { transform: translateY(0) rotate(14deg); }
+    50%     { transform: translateY(24px) rotate(-8deg); }
+  }
+
+  /* Glow underline for animated headings */
+  .anim-fade-left, .anim-fade-right {
+    backface-visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bean-deco { animation: none !important; }
+    .anim-fade-up, .anim-fade-down, .anim-fade-left,
+    .anim-fade-right, .anim-zoom-in, .anim-zoom-out, .anim-blur-in {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+    }
+  }
+
+  /* ==========================================================
+     FINAL THEME — "CARAMEL SUNSET" (rich, no white surfaces)
+     Overrides all previous light/white palettes.
+     ========================================================== */
+  :root {
+    --cs-bg1: #fff0e2;
+    --cs-bg2: #ffe0d4;
+    --cs-bg3: #f8d6e6;
+    --cs-bg4: #e6d7f7;
+    --cs-text: #3b2a3a;
+    --cs-muted: #6c5568;
+    --cs-accent: #e8597f;
+    --cs-accent2: #f5875c;
+    --cs-accent3: #8b5cf6;
+  }
+
+  html, body { overflow-x: clip; }
+  body {
+    background:
+      radial-gradient(circle at 10% 0%,   rgba(245,135,92,0.28) 0%, transparent 40%),
+      radial-gradient(circle at 90% 15%,  rgba(139,92,246,0.20) 0%, transparent 42%),
+      radial-gradient(circle at 20% 60%,  rgba(232,89,127,0.16) 0%, transparent 40%),
+      radial-gradient(circle at 80% 95%,  rgba(245,135,92,0.20) 0%, transparent 45%),
+      linear-gradient(135deg, var(--cs-bg1) 0%, var(--cs-bg2) 28%, var(--cs-bg3) 62%, var(--cs-bg4) 100%);
+    background-attachment: fixed;
+    color: var(--cs-text);
+  }
+
+  header.scrolled {
+    background: rgba(255, 238, 226, 0.94);
+    border-bottom: 1px solid rgba(232,89,127,0.25);
+    box-shadow: 0 12px 40px rgba(120,60,90,0.16);
+  }
+  .logo { background: linear-gradient(135deg, #e8597f, #f5875c 50%, #8b5cf6); }
+  .nav-link-item, .nav-icon-item { color: #523c50 !important; }
+  .nav-link-item:hover, .nav-link-item.active, .nav-icon-item:hover { color: #e8597f !important; }
+
+  .hero::before { background: radial-gradient(circle at 70% 40%, rgba(232,89,127,0.18) 0%, transparent 62%); }
+  .hero-badge {
+    background: linear-gradient(90deg, #e8597f, #8b5cf6);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    border-color: rgba(232,89,127,0.4);
+    background-color: rgba(255,235,225,0.5);
+  }
+  .hero-title { color: var(--cs-text); }
+  .hero-title i { background: linear-gradient(135deg,#e8597f,#f5875c 50%,#8b5cf6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .hero-desc { color: var(--cs-muted); }
+  .hero-content div[style*="margin-top: 3rem"] span { color: #e8597f !important; }
+  .hero-image-wrapper { box-shadow: 0 30px 70px rgba(120,50,80,0.24); }
+
+  .btn {
+    background: linear-gradient(135deg, #f06a8c 0%, #f5875c 55%, #e8597f 100%);
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(232,89,127,0.38);
+  }
+  .btn::before { background: linear-gradient(135deg, #ffa3b8, #ffb48c); }
+  .btn-outline { background: rgba(255,240,230,0.45); border: 1px solid #e8597f; color: #c94370; }
+  .btn-outline::before { background: rgba(232,89,127,0.16); }
+  .btn-outline:hover { color: #fff; }
+
+  .section-subtitle { color: #c94370 !important; }
+  .section-title {
+    color: var(--cs-text);
+    background: linear-gradient(135deg, #3b2a3a 0%, #e8597f 60%, #8b5cf6 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  /* Colored section backgrounds instead of white-ish */
+  .featured { background: linear-gradient(135deg, #ffe8d9 0%, #f7d9e8 100%) !important; }
+  .featured::before { background: linear-gradient(90deg, transparent, #e8597f, #f5875c, #8b5cf6, transparent); }
+  .craft { background: linear-gradient(135deg, #ffe6d5 0%, #e8d9f8 100%) !important; }
+  .testimonials { background: linear-gradient(135deg, #ffdfdf 0%, #eed9f9 100%) !important; }
+  .newsletter { background: linear-gradient(135deg, #ffe0cf, #e6d6f8) !important; }
+
+  .tab-btn {
+    background: linear-gradient(145deg, rgba(255,244,235,0.9), rgba(255,224,216,0.85));
+    color: var(--cs-text);
+    border-color: rgba(232,89,127,0.24);
+    box-shadow: 0 4px 14px rgba(120,50,80,0.08);
+  }
+  .tab-btn:hover, .tab-btn.active {
+    background: linear-gradient(135deg,#e8597f,#f5875c);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 8px 22px rgba(232,89,127,0.4);
+  }
+
+  /* Tinted product cards — no plain white */
+  .product-card {
+    background: linear-gradient(150deg, rgba(255,246,238,0.96), rgba(255,224,214,0.88)) !important;
+    border-color: rgba(232,89,127,0.2) !important;
+    box-shadow: 0 20px 45px -12px rgba(140,60,90,0.18) !important;
+  }
+  .product-card:hover { box-shadow: 0 28px 55px -12px rgba(232,89,127,0.32) !important; border-color: rgba(139,92,246,0.4) !important; }
+  .product-name { color: var(--cs-text); }
+  .product-desc, .product-category { color: var(--cs-muted); }
+  .price { background: linear-gradient(135deg,#e8597f,#8b5cf6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .add-to-cart-btn { background: linear-gradient(135deg,#e8597f,#f5875c); color: #fff; }
+  .add-to-cart-btn:hover { box-shadow: 0 10px 26px rgba(232,89,127,0.5); }
+
+  .craft-text h3 { color: var(--cs-text); }
+  .craft-text p, .icon-list li { color: var(--cs-muted); }
+  .icon-list i { color: #e8597f; }
+  .craft-img { box-shadow: 0 24px 60px rgba(120,50,80,0.22); }
+
+  .testimonials .section-title { color: var(--cs-text); }
+  .testimonials .section-subtitle { color: #c94370 !important; }
+  .testi-card {
+    background: linear-gradient(150deg, rgba(255,240,235,0.95), rgba(250,220,236,0.88)) !important;
+    border-color: rgba(232,89,127,0.22) !important;
+    box-shadow: 0 18px 44px -12px rgba(140,60,90,0.18) !important;
+  }
+  .testi-text, .testi-author span { color: var(--cs-muted); }
+  .testi-author strong { color: var(--cs-text); }
+  .testi-quote { color: rgba(232,89,127,0.28) !important; }
+  .stars { color: #f5875c !important; }
+
+  .newsletter-box {
+    background: linear-gradient(150deg, rgba(255,238,228,0.96), rgba(235,216,250,0.92)) !important;
+    border-color: rgba(139,92,246,0.25) !important;
+    box-shadow: 0 20px 50px -12px rgba(120,50,90,0.2) !important;
+  }
+  .newsletter-box h3 { color: var(--cs-text); }
+  .newsletter-box p { color: var(--cs-muted) !important; }
+  .input-group input {
+    background: rgba(255,248,244,0.9);
+    color: var(--cs-text);
+    border-color: rgba(232,89,127,0.28);
+  }
+  .input-group input::placeholder { color: #a08299; }
+  .input-group input:focus { border-color: #e8597f; box-shadow: 0 0 0 4px rgba(232,89,127,0.16); }
+
+  footer { background: linear-gradient(145deg, #3b2a3a 0%, #241a2c 100%); }
+  .footer-desc, .footer-section ul li a, .footer-contact li { color: #d8c8d6 !important; }
+  .footer-contact i, .stat-number { background: none; -webkit-text-fill-color: initial; color: #f5875c !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    body { animation: none !important; }
+  }
+
+  /* Cart + receipt in the new caramel theme */
+  .cart-page {
+    background:
+      radial-gradient(circle at 12% 0%, rgba(245,135,92,0.25), transparent 40%),
+      radial-gradient(circle at 88% 90%, rgba(139,92,246,0.22), transparent 45%),
+      linear-gradient(135deg, #fff0e2, #f7d9e8 55%, #e6d7f7);
+    color: var(--cs-text);
+  }
+  .cart-page-item, .cart-panel, .bill-panel {
+    background: linear-gradient(150deg, rgba(255,246,238,0.96), rgba(255,224,216,0.9)) !important;
+    border-color: rgba(232,89,127,0.22) !important;
+    box-shadow: 0 18px 44px -12px rgba(140,60,90,0.18) !important;
+  }
+  .qty-control { background: rgba(255,225,215,0.9) !important; }
+  .pay-option { background: rgba(255,244,238,0.85) !important; border-color: rgba(232,89,127,0.22) !important; }
+  .pay-option.selected { background: rgba(232,89,127,0.1) !important; border-color: #e8597f !important; }
+  .form-group input, .form-group textarea {
+    background: rgba(255,250,246,0.95) !important;
+    border-color: rgba(232,89,127,0.28) !important;
+    color: var(--cs-text) !important;
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    border-color: #e8597f !important;
+    box-shadow: 0 0 0 4px rgba(232,89,127,0.16) !important;
+  }
+  .bill-row.grand { border-top-color: #e8597f !important; }
+  .bill-row.grand span:last-child { color: #e8597f !important; }
+  .checkout-btn.primary, #payNowBtn {
+    background: linear-gradient(135deg, #f06a8c, #f5875c 55%, #e8597f) !important;
+    color: #fff !important;
+  }
+  .receipt-box, .receipt-paper {
+    background: linear-gradient(150deg, #fff4ec, #f6dae8) !important;
+    border-color: rgba(232,89,127,0.25) !important;
+    color: var(--cs-text) !important;
+  }
+  .receipt-logo, .receipt-meta strong, .receipt-heading-row { color: #c94370 !important; }
+  .receipt-item-row, .receipt-totals .bill-row { color: var(--cs-text) !important; }
+  .receipt-footer { color: var(--cs-muted) !important; }
+  .receipt-download { color: #c94370 !important; border-color: #e8597f !important; }
   </style>
+  <!-- GSAP + ScrollTrigger for smooth scroll-stacking animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 </head>
 <body>
 
@@ -2233,6 +3622,135 @@
     <input type="text" placeholder="Search for coffee, lattes, equipment..." id="searchInput">
     <div class="search-results" id="searchResults"></div>
     <div class="close-search" id="closeSearch">Close</div>
+  </div>
+</div>
+
+<!-- ================= CART PAGE (Full Web Order Flow - UI Demo) ================= -->
+<div class="cart-page" id="cartPage">
+  <div class="cart-page-inner">
+    <div class="cart-page-header">
+      <div class="cart-page-brand">
+        <span class="cart-page-logo"><i class="fas fa-mug-hot"></i></span>
+        <div>
+          <h2>Your Cart</h2>
+          <p>Review your order and choose a payment method</p>
+        </div>
+      </div>
+      <button class="cart-page-close" id="closeCartPage"><i class="fas fa-times"></i> Continue Shopping</button>
+    </div>
+
+    <div class="cart-page-grid">
+      <!-- LEFT: Cart Items -->
+      <div class="cart-main">
+        <h3 class="cart-section-title"><i class="fas fa-list-ul"></i> Order Items</h3>
+        <div id="cartPageItems"></div>
+
+        <h3 class="cart-section-title" style="margin-top:2rem;"><i class="fas fa-map-marker-alt"></i> Delivery Details</h3>
+        <div class="cart-panel" style="padding:1.2rem;">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="custName" placeholder="e.g. Aarav Sharma">
+              <div class="form-error" id="err-name">Please enter your name</div>
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" id="custPhone" placeholder="10-digit mobile number">
+              <div class="form-error" id="err-phone">Please enter a valid 10-digit number</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Delivery Address</label>
+            <textarea id="custAddress" rows="2" placeholder="House no., street, area..."></textarea>
+            <div class="form-error" id="err-address">Please enter your address</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Payment + Bill -->
+      <div class="cart-side">
+        <div class="cart-panel">
+          <h3 class="cart-section-title"><i class="fas fa-credit-card"></i> Payment Method</h3>
+
+          <div class="pay-option selected" data-pay="cod" onclick="selectCartPay('cod')">
+            <input type="radio" name="cartPay" value="cod" checked>
+            <div class="pay-icon"><i class="fas fa-money-bill-wave"></i></div>
+            <div class="pay-info"><strong>Offline / Cash on Delivery</strong><span>Pay in cash when order arrives</span></div>
+          </div>
+
+          <div class="pay-option" data-pay="card" onclick="selectCartPay('card')">
+            <input type="radio" name="cartPay" value="card">
+            <div class="pay-icon"><i class="fas fa-credit-card"></i></div>
+            <div class="pay-info"><strong>Pay by Card</strong><span>Debit / Credit card — secure demo</span></div>
+          </div>
+
+          <div class="card-fields" id="cardPaymentFields">
+            <div class="form-group">
+              <label>Card Number</label>
+              <input type="text" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Expiry Date</label>
+                <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5">
+              </div>
+              <div class="form-group">
+                <label>CVV</label>
+                <input type="password" id="cardCvv" placeholder="•••" maxlength="3">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Name on Card</label>
+              <input type="text" id="cardName" placeholder="As printed on card">
+            </div>
+            <div class="form-error" id="err-card" style="margin-top:0.3rem;">Please enter valid card details</div>
+          </div>
+        </div>
+
+        <div class="cart-panel bill-panel">
+          <h3 class="cart-section-title"><i class="fas fa-receipt"></i> Bill Receipt</h3>
+          <div id="billBreakdown"></div>
+          <button class="checkout-btn primary" id="payNowBtn" style="width:100%;margin-top:1rem;"><i class="fas fa-lock"></i> Pay Now</button>
+          <p style="text-align:center;font-size:0.74rem;color:#8b7a6b;margin-top:0.7rem;">🔒 Demo payment — no real money is charged</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PAYMENT SUCCESS / RECEIPT MODAL LOG ================= -->
+<div class="receipt-modal" id="receiptModal">
+  <div class="receipt-box">
+    <button class="receipt-close" id="receiptClose"><i class="fas fa-times"></i></button>
+
+    <div class="receipt-top">
+      <div class="receipt-check"><i class="fas fa-check"></i></div>
+      <h2>Payment Successful!</h2>
+      <p>Your order has been placed and logged.</p>
+    </div>
+
+    <div class="receipt-paper">
+      <div class="receipt-logo"><i class="fas fa-mug-hot"></i> CODE BREW</div>
+      <div class="receipt-meta">
+        <span>Order ID: <strong id="rOrderId">—</strong></span>
+        <span id="rDateTime">—</span>
+      </div>
+      <div class="receipt-meta">
+        <span id="rCustomer">—</span>
+        <span id="rPayment">—</span>
+      </div>
+      <div class="receipt-divider"></div>
+      <div class="receipt-heading-row">
+        <span>ITEM</span><span>QTY</span><span>AMOUNT</span>
+      </div>
+      <div id="receiptItems"></div>
+      <div class="receipt-divider"></div>
+      <div class="receipt-totals" id="receiptTotals"></div>
+      <div class="receipt-footer">Thank you for brewing with us ☕</div>
+    </div>
+
+    <button class="receipt-download" id="downloadReceiptBtn"><i class="fas fa-download"></i> Download Receipt</button>
+    <button class="checkout-btn primary" id="receiptDone" style="width:100%;margin-top:0.6rem;">Done</button>
   </div>
 </div>
 
@@ -2284,21 +3802,24 @@
 <main>
   <!-- HERO -->
   <section class="hero" id="hero">
+    <span class="bean-deco bean-1">☕</span>
+    <span class="bean-deco bean-2">☕</span>
+    <span class="bean-deco bean-3">☕</span>
     <div class="container hero-grid">
       <div class="hero-content">
-        <div class="hero-badge">✦ ARTISAN ROASTERS ✦</div>
-        <h1 class="hero-title">Awaken your <i>senses</i><br>with every pour.</h1>
-        <p class="hero-desc">From velvety lattes to bold cold brews — experience coffee reimagined. Ethically sourced, masterfully crafted.</p>
-        <div class="btn-group">
+        <div class="hero-badge anim-fade-down">✦ ARTISAN ROASTERS ✦</div>
+        <h1 class="hero-title anim-fade-up">Awaken your <i>senses</i><br>with every pour.</h1>
+        <p class="hero-desc anim-fade-up">From velvety lattes to bold cold brews — experience coffee reimagined. Ethically sourced, masterfully crafted.</p>
+        <div class="btn-group anim-zoom-in">
           <a class="btn" onclick="scrollToSection('featured')">Explore Menu <i class="fas fa-arrow-right" style="margin-left: 12px;"></i></a>
           <a class="btn btn-outline" onclick="showNotification('Online ordering coming soon!')">Order Online</a>
         </div>
-        <div style="margin-top: 3rem; display: flex; gap: 2.5rem;">
-          <div><span style="font-size: 2rem; font-weight: 700; color: #3f2e22;">50+</span><br><span style="color: #7e5a3e;">Varieties</span></div>
-          <div><span style="font-size: 2rem; font-weight: 700; color: #3f2e22;">4.9★</span><br><span style="color: #7e5a3e;">2k+ Reviews</span></div>
+        <div class="anim-fade-right" style="margin-top: 3rem; display: flex; gap: 2.5rem;">
+          <div><span style="font-size: 2rem; font-weight: 700; color: #ff6b8a;">50+</span><br><span style="color: #6f6277;">Varieties</span></div>
+          <div><span style="font-size: 2rem; font-weight: 700; color: #ff6b8a;">4.9★</span><br><span style="color: #6f6277;">2k+ Reviews</span></div>
         </div>
       </div>
-      <div class="hero-image-wrapper">
+      <div class="hero-image-wrapper anim-zoom-out">
         <img class="hero-image" src="https://images.pexels.com/photos/302899/pexels-photo-302899.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" alt="Barista pouring latte art">
       </div>
     </div>
@@ -2307,12 +3828,12 @@
   <!-- PRODUCTS SECTION -->
   <section class="featured" id="featured">
     <div class="container">
-      <div class="section-header fade-up">
+      <div class="section-header anim-fade-down">
         <div class="section-subtitle">— Extensive Collection —</div>
         <h2 class="section-title">Hot · Cold · Signature</h2>
       </div>
 
-      <div class="category-tabs fade-up">
+      <div class="category-tabs anim-fade-left">
         <button class="tab-btn active" data-category="all">All Drinks</button>
         <button class="tab-btn" data-category="hot">Hot Classics</button>
         <button class="tab-btn" data-category="cold">Cold Brews</button>
@@ -2322,7 +3843,7 @@
 
       <div class="product-grid" id="productGrid"></div>
       
-      <div style="text-align: center; margin-top: 4rem;" class="fade-up">
+      <div style="text-align: center; margin-top: 4rem;" class="anim-zoom-in">
         <a class="btn" onclick="showNotification('Full menu coming soon! 🎉')">View Full Menu (40+ items) <i class="fas fa-mug-hot"></i></a>
       </div>
     </div>
@@ -2331,10 +3852,10 @@
   <!-- CRAFT SECTION -->
   <section class="craft" id="craft">
     <div class="container craft-grid">
-      <div class="fade-up">
+      <div class="anim-fade-right">
         <img class="craft-img" src="https://images.pexels.com/photos/2074130/pexels-photo-2074130.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" alt="Roasting coffee beans">
       </div>
-      <div class="craft-text fade-up">
+      <div class="craft-text anim-fade-left">
         <div class="section-subtitle" style="text-align: left;">Our Philosophy</div>
         <h3>Crafted by hands, guided by precision.</h3>
         <p>Every roast profile is tailored to highlight the inherent character of the bean. We roast in small batches to ensure peak freshness and complexity.</p>
@@ -2352,11 +3873,11 @@
   <!-- TESTIMONIALS -->
   <section class="testimonials" id="testimonials">
     <div class="container">
-      <div class="section-header fade-up">
+      <div class="section-header anim-fade-down">
         <div class="section-subtitle">Community voices</div>
         <h2 class="section-title">Loved by coffee people</h2>
       </div>
-      <div class="testi-grid">
+      <div class="testi-grid anim-zoom-in">
         <div class="testi-card fade-up">
           <div class="testi-quote">"</div>
           <p class="testi-text">The Yirgacheffe is transcendent. It's rare to find such clarity and sweetness. My morning ritual elevated.</p>
@@ -2412,7 +3933,7 @@
   <!-- NEWSLETTER -->
   <section class="newsletter">
     <div class="container">
-      <div class="newsletter-box fade-up">
+      <div class="newsletter-box anim-zoom-in">
         <h3>Brewsletter</h3>
         <p style="color: #5b4b3e; font-size: 1.1rem;">Get 10% off your first order + seasonal recipes and secret menu drops.</p>
         <div class="input-group">
@@ -2428,7 +3949,7 @@
 <footer id="footer">
   <div class="container">
     <div class="footer-grid">
-      <div class="footer-brand">
+      <div class="footer-brand anim-fade-right">
         <div class="footer-logo-container">
           <div class="footer-logo-icon">
             <i class="fas fa-mug-hot"></i>
@@ -2480,7 +4001,7 @@
         </div>
       </div>
       
-      <div class="footer-section">
+      <div class="footer-section anim-fade-left">
         <h4>Explore</h4>
         <ul>
           <li><a onclick="showNotification('Our story coming soon!')">Our Story</a></li>
@@ -2491,7 +4012,7 @@
         </ul>
       </div>
       
-      <div class="footer-section">
+      <div class="footer-section anim-fade-left">
         <h4>Menu</h4>
         <ul>
           <li><a onclick="filterCategory('hot')">Hot Classics</a></li>
@@ -2510,7 +4031,7 @@
         </div>
       </div>
       
-      <div class="footer-section">
+      <div class="footer-section anim-fade-left">
         <h4>Contact</h4>
         <ul class="footer-contact">
           <li><i class="fas fa-map-pin"></i> Shop-342, Near Maskan Chowrangi, Karachi</li>
@@ -2521,7 +4042,7 @@
       </div>
     </div>
     
-    <div class="copyright-bar">
+    <div class="copyright-bar anim-fade-up">
       <div class="copyright-content">
         <div class="copyright-text">
           © 2026 Code Brew Coffee - Brewed with Love and Caffeine.
@@ -2582,6 +4103,15 @@
         </div>
       </div>
     `).join('');
+
+    // Smooth reveal for newly rendered cards (e.g. after category filter)
+    if (typeof gsap !== 'undefined') {
+      const fresh = grid.querySelectorAll('.product-card');
+      gsap.fromTo(fresh,
+        { opacity: 0, y: 40, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.07, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
   }
 
   function getCategoryName(cat) {
@@ -2590,9 +4120,16 @@
   }
 
   function addToCart(name, price) {
-    cart.push({ name, price });
+    const product = products.find(p => p.name === name);
+    const existing = cart.find(item => item.name === name);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ name, price, qty: 1, img: product ? product.img : '' });
+    }
     updateCart();
     updateCartBadge();
+    renderCartPage();
     showNotification(`☕ ${name} added to cart!`);
   }
 
@@ -2604,6 +4141,16 @@
     cart.splice(index, 1);
     updateCart();
     updateCartBadge();
+    renderCartPage();
+  }
+
+  function changeQty(index, delta) {
+    if (!cart[index]) return;
+    cart[index].qty += delta;
+    if (cart[index].qty <= 0) cart.splice(index, 1);
+    updateCart();
+    updateCartBadge();
+    renderCartPage();
   }
 
   function updateCart() {
@@ -2620,7 +4167,7 @@
       <div class="cart-item">
         <div class="cart-item-info">
           <h4>${item.name}</h4>
-          <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+          <div class="cart-item-price">$${item.price.toFixed(2)} × ${item.qty}</div>
         </div>
         <div class="cart-item-remove" onclick="removeFromCart(${i})">
           <i class="fas fa-trash"></i>
@@ -2628,14 +4175,14 @@
       </div>
     `).join('');
 
-    const total = cart.reduce((sum, item) => sum + item.price, 0);
+    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     cartTotal.textContent = `Total: $${total.toFixed(2)}`;
   }
 
   function updateCartBadge() {
     const cartBadge = document.getElementById('cartBadge');
     if (cartBadge) {
-      const itemCount = cart.length;
+      const itemCount = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
       cartBadge.textContent = itemCount;
       cartBadge.style.display = itemCount > 0 ? 'block' : 'none';
     }
@@ -2678,8 +4225,255 @@
     setTimeout(() => notif.classList.remove('show'), 2500);
   }
 
+  /* ================= CART PAGE + BILL + RECEIPT (UI Demo) ================= */
+  let selectedCartPay = 'cod';
+  let lastReceipt = null;
+  const TAX_RATE = 0.05;
+  const DELIVERY_FEE = 2.99;
+
+  function openCartPage() {
+    selectedCartPay = 'cod';
+    document.getElementById('cartPage').classList.add('open');
+
+    // Reset payment selection
+    document.querySelectorAll('.pay-option').forEach(o => {
+      const sel = o.dataset.pay === 'cod';
+      o.classList.toggle('selected', sel);
+      const input = o.querySelector('input');
+      if (input) input.checked = sel;
+    });
+    document.getElementById('cardPaymentFields').classList.remove('show');
+
+    // Reset form errors
+    document.querySelectorAll('.form-error').forEach(el => el.style.display = 'none');
+
+    renderCartPage();
+    renderBill();
+  }
+
+  function closeCartPage() {
+    document.getElementById('cartPage').classList.remove('open');
+  }
+
+  function renderCartPage() {
+    const container = document.getElementById('cartPageItems');
+    if (!container) return;
+
+    if (cart.length === 0) {
+      container.innerHTML = '<div class="empty-cart">Your cart is empty — add something delicious!</div>';
+      return;
+    }
+
+    container.innerHTML = cart.map((item, i) => `
+      <div class="cart-page-item">
+        ${item.img ? `<img src="${item.img}" alt="${item.name}">` : '<div class="pay-icon" style="width:74px;height:74px;border-radius:12px;background:#f5ede4;"><i class="fas fa-mug-hot"></i></div>'}
+        <div class="cart-page-item-info">
+          <h4>${item.name}</h4>
+          <span>$${item.price.toFixed(2)} each</span>
+        </div>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(${i}, -1)">−</button>
+          <span class="qty-val">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${i}, 1)">+</button>
+        </div>
+        <div class="cart-page-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+        <div class="cart-item-remove" onclick="removeFromCart(${i})" title="Remove"><i class="fas fa-trash"></i></div>
+      </div>
+    `).join('');
+  }
+
+  function selectCartPay(method) {
+    selectedCartPay = method;
+    document.querySelectorAll('.pay-option').forEach(o => {
+      const sel = o.dataset.pay === method;
+      o.classList.toggle('selected', sel);
+      const input = o.querySelector('input');
+      if (input) input.checked = sel;
+    });
+    document.getElementById('cardPaymentFields').classList.toggle('show', method === 'card');
+    renderBill();
+  }
+
+  function calculateBill() {
+    const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const tax = subtotal * TAX_RATE;
+    const delivery = subtotal > 30 ? 0 : DELIVERY_FEE;
+    const grand = subtotal + tax + delivery;
+    return { subtotal, tax, delivery, grand };
+  }
+
+  function renderBill() {
+    const el = document.getElementById('billBreakdown');
+    if (!el) return;
+
+    if (cart.length === 0) {
+      el.innerHTML = '<div class="empty-cart" style="padding:1rem 0;">Cart is empty</div>';
+      return;
+    }
+
+    const bill = calculateBill();
+    let html = cart.map(item => `
+      <div class="bill-row">
+        <span class="bill-item-name">${item.name} × ${item.qty}</span>
+        <span>$${(item.price * item.qty).toFixed(2)}</span>
+      </div>
+    `).join('');
+
+    html += `
+      <div class="bill-row subtotal"><span>Subtotal</span><span>$${bill.subtotal.toFixed(2)}</span></div>
+      <div class="bill-row"><span>Tax (5%)</span><span>$${bill.tax.toFixed(2)}</span></div>
+      <div class="bill-row"><span>Delivery Fee</span><span>${bill.delivery === 0 ? 'FREE' : '$' + bill.delivery.toFixed(2)}</span></div>
+      <div class="bill-row grand"><span>Grand Total</span><span>$${bill.grand.toFixed(2)}</span></div>
+    `;
+    el.innerHTML = html;
+  }
+
+  function validateCartPage() {
+    const err = (id, show) => { const el = document.getElementById(id); if (el) el.style.display = show ? 'block' : 'none'; };
+    const name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    const address = document.getElementById('custAddress').value.trim();
+    err('err-name', name === '');
+    err('err-phone', !/^\d{10}$/.test(phone));
+    err('err-address', address === '');
+
+    let ok = name !== '' && /^\d{10}$/.test(phone) && address !== '';
+
+    if (selectedCartPay === 'card') {
+      const cardNum = document.getElementById('cardNumber').value.replace(/\s/g, '');
+      const expiry = document.getElementById('cardExpiry').value.trim();
+      const cvv = document.getElementById('cardCvv').value.trim();
+      const cardName = document.getElementById('cardName').value.trim();
+      const cardOk = /^\d{16}$/.test(cardNum) && /^\d{2}\/\d{2}$/.test(expiry) && /^\d{3}$/.test(cvv) && cardName !== '';
+      err('err-card', !cardOk);
+      if (!cardOk) ok = false;
+    }
+
+    return ok;
+  }
+
+  function processPayment() {
+    if (cart.length === 0) {
+      showNotification('🛒 Your cart is empty!');
+      return;
+    }
+    if (!validateCartPage()) {
+      showNotification('⚠️ Please check the highlighted fields.');
+      return;
+    }
+
+    const bill = calculateBill();
+    const orderId = 'CB-' + Math.floor(100000 + Math.random() * 900000);
+    const now = new Date();
+    const dateStr = now.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const customer = document.getElementById('custName').value.trim();
+    const paymentLabel = selectedCartPay === 'card'
+      ? 'Paid by Card •••• ' + document.getElementById('cardNumber').value.replace(/\s/g, '').slice(-4)
+      : 'Cash on Delivery';
+
+    // Store receipt data for download
+    lastReceipt = {
+      orderId,
+      date: dateStr,
+      customer,
+      payment: paymentLabel,
+      items: cart.map(item => ({ name: item.name, qty: item.qty, amount: item.price * item.qty })),
+      bill: { ...bill }
+    };
+
+    // Fill receipt modal
+    document.getElementById('rOrderId').textContent = orderId;
+    document.getElementById('rDateTime').textContent = dateStr;
+    document.getElementById('rCustomer').textContent = customer;
+    document.getElementById('rPayment').textContent = paymentLabel;
+
+    document.getElementById('receiptItems').innerHTML = cart.map(item => `
+      <div class="receipt-item-row">
+        <span>${item.name}</span>
+        <span>${item.qty}</span>
+        <span>$${(item.price * item.qty).toFixed(2)}</span>
+      </div>
+    `).join('');
+
+    document.getElementById('receiptTotals').innerHTML = `
+      <div class="bill-row"><span>Subtotal</span><span>$${bill.subtotal.toFixed(2)}</span></div>
+      <div class="bill-row"><span>Tax (5%)</span><span>$${bill.tax.toFixed(2)}</span></div>
+      <div class="bill-row"><span>Delivery</span><span>${bill.delivery === 0 ? 'FREE' : '$' + bill.delivery.toFixed(2)}</span></div>
+      <div class="bill-row grand"><span>TOTAL PAID</span><span>$${bill.grand.toFixed(2)}</span></div>
+    `;
+
+    // Show receipt modal log
+    document.getElementById('receiptModal').classList.add('open');
+
+    // Clear cart
+    cart = [];
+    updateCart();
+    updateCartBadge();
+    renderCartPage();
+    renderBill();
+  }
+
+  function downloadReceipt() {
+    if (!lastReceipt) {
+      showNotification('⚠️ No receipt available to download.');
+      return;
+    }
+
+    const r = lastReceipt;
+    const line = '================================================';
+    const dash = '------------------------------------------------';
+
+    const rows = [];
+    rows.push(line);
+    rows.push('              ☕  CODE BREW COFFEE  ☕');
+    rows.push('       Brewed with Love and Caffeine');
+    rows.push(line);
+    rows.push('Order ID  : ' + r.orderId);
+    rows.push('Date      : ' + r.date);
+    rows.push('Customer  : ' + r.customer);
+    rows.push('Payment   : ' + r.payment);
+    rows.push(dash);
+    rows.push('ITEM'.padEnd(24) + 'QTY'.padEnd(7) + 'AMOUNT');
+    rows.push(dash);
+    r.items.forEach(it => {
+      const name = it.name.length > 22 ? it.name.slice(0, 21) + '.' : it.name;
+      rows.push(name.padEnd(24) + String(it.qty).padEnd(7) + '$' + it.amount.toFixed(2));
+    });
+    rows.push(dash);
+    rows.push('Subtotal'.padEnd(31) + '$' + r.bill.subtotal.toFixed(2));
+    rows.push('Tax (5%)'.padEnd(31) + '$' + r.bill.tax.toFixed(2));
+    rows.push('Delivery'.padEnd(31) + (r.bill.delivery === 0 ? 'FREE' : '$' + r.bill.delivery.toFixed(2)));
+    rows.push(line);
+    rows.push('TOTAL PAID'.padEnd(31) + '$' + r.bill.grand.toFixed(2));
+    rows.push(line);
+    rows.push('');
+    rows.push('   Thank you for brewing with us!  ☕');
+    rows.push('   This is a demo receipt - no real payment was made.');
+
+    const blob = new Blob([rows.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'CodeBrew-Receipt-' + r.orderId + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showNotification('📄 Receipt downloaded successfully!');
+  }
+
+  function closeReceipt() {
+    document.getElementById('receiptModal').classList.remove('open');
+    closeCartPage();
+  }
+
   function scrollToSection(id) {
-    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    const el = document.getElementById(id);
+    if (!el) return;
+    // offsetTop = natural flow position (sticky par scrollIntoView reliable nahi hota)
+    const top = el.getBoundingClientRect().top + window.scrollY - 76;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   }
 
   function scrollToTop() {
@@ -2768,8 +4562,26 @@
       if (cart.length === 0) {
         showNotification('🛒 Your cart is empty!');
       } else {
-        showNotification('💳 Proceeding to checkout...');
+        toggleCart();       // close sidebar
+        openCartPage();     // open full cart page
       }
+    });
+
+    // Cart page events
+    document.getElementById('closeCartPage').addEventListener('click', closeCartPage);
+    document.getElementById('payNowBtn').addEventListener('click', processPayment);
+
+    // Receipt modal events
+    document.getElementById('receiptClose').addEventListener('click', closeReceipt);
+    document.getElementById('receiptDone').addEventListener('click', closeReceipt);
+    document.getElementById('downloadReceiptBtn').addEventListener('click', downloadReceipt);
+    document.getElementById('receiptModal').addEventListener('click', (e) => {
+      if (e.target.id === 'receiptModal') closeReceipt();
+    });
+
+    // Live update bill when card method is chosen
+    document.querySelectorAll('input[name="cartPay"]').forEach(input => {
+      input.addEventListener('change', () => selectCartPay(input.value));
     });
 
     // Search close
@@ -2811,20 +4623,181 @@
       }
     });
 
-    // Scroll animations
-    const fadeElements = document.querySelectorAll('.fade-up');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
-    }, { threshold: 0.15 });
-
-    fadeElements.forEach(el => observer.observe(el));
+    // Scroll animations — use GSAP when available, else CSS/IO fallback
+    if (typeof gsap === 'undefined') {
+      const fadeElements = document.querySelectorAll('.fade-up');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      }, { threshold: 0.15 });
+      fadeElements.forEach(el => observer.observe(el));
+    }
     
     updateCartBadge();
+
+    // ===== GSAP Scroll Stacking Animations =====
+    initScrollAnimations();
   });
+
+  function initScrollAnimations() {
+    // Graceful fallback if CDN blocked / offline — reveal everything
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+      console.warn('GSAP unavailable — showing all content without animations.');
+      document.body.classList.add('no-gsap');
+      document.querySelectorAll('.fade-up').forEach(el => el.classList.add('visible'));
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      document.body.classList.add('no-gsap');
+      document.querySelectorAll('.fade-up').forEach(el => el.classList.add('visible'));
+      return;
+    }
+
+    // Featured is NOT stacked (needs full height for all products)
+    const sections = gsap.utils.toArray(
+      'main > section.hero, main > section.craft, main > section.testimonials'
+    );
+
+    sections.forEach((section, i) => {
+      // Smoother, softer stacking: longer scrub + power easing feel
+      gsap.fromTo(section,
+        { yPercent: 10, scale: 0.96, borderRadius: 34, filter: 'brightness(0.82)' },
+        {
+          yPercent: 0,
+          scale: 1,
+          borderRadius: 0,
+          filter: 'brightness(1)',
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'top top',
+            scrub: 1.8
+          }
+        }
+      );
+
+      if (i > 0) {
+        gsap.to(sections[i - 1], {
+          scale: 0.95,
+          filter: 'brightness(0.85)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'top top',
+            scrub: 1.8
+          }
+        });
+      }
+    });
+
+    // ===== PRODUCTS: smooth staggered reveal on scroll (all 20 cards) =====
+    const cards = gsap.utils.toArray('.product-card');
+    if (cards.length) {
+      gsap.set(cards, { opacity: 0, y: 60, scale: 0.92 });
+      ScrollTrigger.batch(cards, {
+        start: 'top 92%',
+        onEnter: (batch) => gsap.to(batch, {
+          opacity: 1, y: 0, scale: 1,
+          duration: 0.9,
+          stagger: 0.12,
+          ease: 'power3.out',
+          overwrite: true
+        }),
+        once: true
+      });
+    }
+
+    // ===== FULL ANIMATION LIBRARY (fade / zoom / slide) =====
+    // Each class = initial state; GSAP animates it into place on scroll.
+    const animationLibrary = {
+      '.anim-fade-up':    { from: { y: 60, opacity: 0 },                    duration: 1.0 },
+      '.anim-fade-down':  { from: { y: -50, opacity: 0 },                   duration: 1.0 },
+      '.anim-fade-left':  { from: { x: 70, opacity: 0 },                    duration: 1.05 },
+      '.anim-fade-right': { from: { x: -70, opacity: 0 },                   duration: 1.05 },
+      '.anim-zoom-in':    { from: { scale: 0.78, opacity: 0 },              duration: 1.1 },
+      '.anim-zoom-out':   { from: { scale: 1.16, opacity: 0 },              duration: 1.2 },
+      '.anim-blur-in':    { from: { filter: 'blur(12px)', opacity: 0, y: 30 }, duration: 1.1 }
+    };
+
+    Object.entries(animationLibrary).forEach(([selector, cfg]) => {
+      const elements = gsap.utils.toArray(selector + ':not(.product-card)');
+      elements.forEach((el, index) => {
+        gsap.fromTo(el,
+          cfg.from,
+          {
+            x: 0, y: 0, scale: 1, opacity: 1,
+            filter: 'blur(0px)',
+            duration: cfg.duration,
+            delay: (index % 3) * 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 90%',
+              toggleActions: 'play none none reverse'
+            }
+          }
+        );
+      });
+    });
+
+    // Legacy .fade-up elements (if any remain)
+    gsap.utils.toArray('.fade-up:not(.product-card)').forEach((el) => {
+      gsap.fromTo(el,
+        { y: 40, opacity: 0 },
+        {
+          y: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' }
+        }
+      );
+    });
+
+    // ===== TESTIMONIAL CARDS: staggered zoom-in =====
+    const testiCards = gsap.utils.toArray('.testi-card');
+    if (testiCards.length) {
+      gsap.set(testiCards, { opacity: 0, scale: 0.85, y: 40 });
+      ScrollTrigger.batch(testiCards, {
+        start: 'top 92%',
+        onEnter: (batch) => gsap.to(batch, {
+          opacity: 1, scale: 1, y: 0,
+          duration: 0.85, stagger: 0.1, ease: 'back.out(1.4)', overwrite: true
+        }),
+        once: true
+      });
+    }
+
+    // ===== CATEGORY TABS: slide in one by one =====
+    gsap.from('.tab-btn', {
+      y: 24, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'power2.out',
+      scrollTrigger: { trigger: '.category-tabs', start: 'top 92%' }
+    });
+
+    // ===== FOOTER columns: staggered side reveal =====
+    gsap.from('.footer-section', {
+      x: 30, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out',
+      scrollTrigger: { trigger: 'footer', start: 'top 88%' }
+    });
+
+    // Parallax on hero image
+    gsap.to('.hero-image', {
+      yPercent: 16,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true
+      }
+    });
+
+    ScrollTrigger.refresh();
+  }
 </script>
 </body>
 </html>
