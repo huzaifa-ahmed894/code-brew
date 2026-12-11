@@ -2999,17 +2999,17 @@
      Overrides the earlier cream/coffee palette completely.
      ========================================================== */
   :root {
-    --cb-bg:        #0a0e16;
-    --cb-bg-2:      #0f1520;
-    --cb-surface:   #151d2b;
-    --cb-surface-2: #1c2636;
-    --cb-text:      #f4ece2;
-    --cb-muted:     #a99a8a;
-    --cb-gold:      #ffb46b;
-    --cb-gold-2:    #ff8a4c;
-    --cb-ember:     #e8603c;
-    --cb-border:    rgba(255, 180, 107, 0.16);
-    --cb-glow:      0 18px 50px rgba(0, 0, 0, 0.45);
+    --cb-bg:        #fffaf8;
+    --cb-bg-2:      #f6f3ff;
+    --cb-surface:   #fffaf8;
+    --cb-surface-2: #fffef9;
+    --cb-text:      #2d2438;
+    --cb-muted:     #6f6277;
+    --cb-gold:      #ff6b8a;
+    --cb-gold-2:    #ff9a6b;
+    --cb-ember:     #e8597f;
+    --cb-border:    rgba(255, 107, 138, 0.18);
+    --cb-glow:      0 18px 50px rgba(120,60,90,0.14);
   }
 
   /* overflow-x: clip (not hidden) so position:sticky keeps working */
@@ -3296,7 +3296,7 @@
     -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
   }
 
-  .featured { background: linear-gradient(135deg, #fff7f5 0%, #f3f0ff 100%); }
+  .featured { background: linear-gradient(135deg, #fffaf8 0%, #f6f3ff 55%, #fff4f0 100%); }
   .featured::before { background: linear-gradient(90deg, transparent, #ff6b8a, #ff9a6b, #a06bff, transparent); }
   .tab-btn { background: rgba(255,255,255,0.9); color: var(--cb-text); border-color: var(--cb-border); box-shadow: 0 4px 14px rgba(120,70,100,0.06); }
   .tab-btn:hover, .tab-btn.active { background: linear-gradient(135deg,#ff6b8a,#ff9a6b); color: #fff; border-color: transparent; box-shadow: 0 8px 22px rgba(255,107,138,0.3); }
@@ -3313,13 +3313,13 @@
   .add-to-cart-btn { background: linear-gradient(135deg,#ff6b8a,#ff9a6b); color: #fff; }
   .add-to-cart-btn:hover { box-shadow: 0 10px 26px rgba(255,107,138,0.45); }
 
-  .craft { background: linear-gradient(135deg, #fff6f2 0%, #f4f0ff 100%); }
+  .craft { background: linear-gradient(135deg, #fffaf0 0%, #f6f3ff 55%, #fff4f0 100%); }
   .craft-text h3 { color: var(--cb-text); }
   .craft-text p, .icon-list li { color: var(--cb-muted); }
   .icon-list i { color: #ff6b8a; }
   .craft-img { box-shadow: 0 24px 60px rgba(120,60,90,0.16); }
 
-  .testimonials { background: linear-gradient(135deg, #fff7f6 0%, #f3f1ff 100%); }
+  .testimonials { background: linear-gradient(135deg, #fffaf8 0%, #f6f3ff 55%, #fff4f0 100%); }
   .testimonials .section-title { color: var(--cb-text); }
   .testimonials .section-subtitle { color: #ff6b8a !important; }
   .testi-card { background: rgba(255,255,255,0.92); border-color: var(--cb-border); box-shadow: 0 18px 44px -12px rgba(120,60,90,0.14); }
@@ -3328,7 +3328,7 @@
   .testi-quote { color: rgba(255,107,138,0.25) !important; }
   .stars { color: #ff9a6b !important; }
 
-  .newsletter { background: linear-gradient(135deg,#fff6f2,#f3f0ff); }
+  .newsletter { background: linear-gradient(135deg,#fffaf8,#f6f3ff); }
   .newsletter-box { background: rgba(255,255,255,0.94); border-color: var(--cb-border); box-shadow: 0 20px 50px -12px rgba(120,60,90,0.16); }
   .newsletter-box h3 { color: var(--cb-text); }
   .newsletter-box p { color: var(--cb-muted) !important; }
@@ -3875,7 +3875,7 @@
     <div class="container">
       <div class="section-header anim-fade-down">
         <div class="section-subtitle">Community voices</div>
-        <h2 class="section-title">Loved by coffee people</h2>
+        <h2 class="section-title" >Loved by coffee people</h2>
       </div>
       <div class="testi-grid anim-zoom-in">
         <div class="testi-card fade-up">
@@ -4658,51 +4658,35 @@
       return;
     }
 
-    // Featured is NOT stacked (needs full height for all products)
+    // ===== SECTIONS: smooth reveal (no pinning → no hang, no sudden footer jump) =====
     const sections = gsap.utils.toArray(
-      'main > section.hero, main > section.craft, main > section.testimonials'
+      'main > section.hero, main > section.craft, main > section.testimonials, main > section.newsletter'
     );
-
-    sections.forEach((section, i) => {
-      // Smoother, softer stacking: longer scrub + power easing feel
+    sections.forEach((section) => {
       gsap.fromTo(section,
-        { yPercent: 10, scale: 0.96, borderRadius: 34, filter: 'brightness(0.82)' },
+        { y: 34, opacity: 0.6 },
         {
-          yPercent: 0,
-          scale: 1,
-          borderRadius: 0,
-          filter: 'brightness(1)',
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top bottom',
-            end: 'top top',
-            scrub: 1.8
-          }
+          y: 0, opacity: 1, duration: 1.15, ease: 'power2.out',
+          scrollTrigger: { trigger: section, start: 'top 88%' }
         }
       );
-
-      if (i > 0) {
-        gsap.to(sections[i - 1], {
-          scale: 0.95,
-          filter: 'brightness(0.85)',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top bottom',
-            end: 'top top',
-            scrub: 1.8
-          }
-        });
-      }
     });
+
+    // Footer smooth entrance (prevents abrupt jump at the end)
+    gsap.fromTo('footer',
+      { y: 40, opacity: 0.5 },
+      {
+        y: 0, opacity: 1, duration: 1.1, ease: 'power2.out',
+        scrollTrigger: { trigger: 'footer', start: 'top 92%' }
+      }
+    );
 
     // ===== PRODUCTS: smooth staggered reveal on scroll (all 20 cards) =====
     const cards = gsap.utils.toArray('.product-card');
     if (cards.length) {
       gsap.set(cards, { opacity: 0, y: 60, scale: 0.92 });
       ScrollTrigger.batch(cards, {
-        start: 'top 92%',
+        start: 'top 88%',
         onEnter: (batch) => gsap.to(batch, {
           opacity: 1, y: 0, scale: 1,
           duration: 0.9,
@@ -4739,7 +4723,7 @@
             ease: 'power3.out',
             scrollTrigger: {
               trigger: el,
-              start: 'top 90%',
+              start: 'top 85%',
               toggleActions: 'play none none reverse'
             }
           }
@@ -4753,7 +4737,7 @@
         { y: 40, opacity: 0 },
         {
           y: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' }
+          scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' }
         }
       );
     });
@@ -4763,7 +4747,7 @@
     if (testiCards.length) {
       gsap.set(testiCards, { opacity: 0, scale: 0.85, y: 40 });
       ScrollTrigger.batch(testiCards, {
-        start: 'top 92%',
+        start: 'top 88%',
         onEnter: (batch) => gsap.to(batch, {
           opacity: 1, scale: 1, y: 0,
           duration: 0.85, stagger: 0.1, ease: 'back.out(1.4)', overwrite: true
@@ -4775,13 +4759,13 @@
     // ===== CATEGORY TABS: slide in one by one =====
     gsap.from('.tab-btn', {
       y: 24, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'power2.out',
-      scrollTrigger: { trigger: '.category-tabs', start: 'top 92%' }
+      scrollTrigger: { trigger: '.category-tabs', start: 'top 88%' }
     });
 
     // ===== FOOTER columns: staggered side reveal =====
     gsap.from('.footer-section', {
       x: 30, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out',
-      scrollTrigger: { trigger: 'footer', start: 'top 88%' }
+      scrollTrigger: { trigger: 'footer', start: 'top 85%' }
     });
 
     // Parallax on hero image
